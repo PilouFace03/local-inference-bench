@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.cache/
+# Index reconstructible avec `python -m bench report`
+benchmarks/results/bench.sqlite
+# Jamais de poids dans le dépôt
+*.gguf
