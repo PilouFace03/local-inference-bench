@@ -207,6 +207,9 @@ def cmd_validate(a) -> int:
         try:
             prof.load(p)
             print(f"ok      {p}")
+        except prof.Incomplete as e:
+            bad += bool(a.profiles)  # demandé explicitement : ce profil ne peut pas tourner
+            print(f"À FINIR {e}")
         except Rejected as e:
             bad += 1
             print(f"REJETÉ  {e}")

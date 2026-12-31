@@ -1,0 +1,104 @@
+# Réglage manuel de l'auteur du dépôt. Relevé hors banc le 31/12/2026 : environ 114 tok/s en génération et
+# 459 tok/s en lecture du prompt. À confirmer par un run : ces chiffres n'entrent pas au leaderboard.
+#
+# Sous Windows, les DLL ROCm (TheRock) doivent être dans le PATH avant le lancement :
+#   $env:PATH = "C:\chemin\TheRock\build\bin;" + $env:PATH
+name: qwen4-35b-a3b-avalon-rocm-128k
+description: >-
+  Qwen4-35B-A3B Avalon-IQ4K sur Avalon (ROCm), 128k de contexte, cache d'experts en VRAM et MTP,
+  RX 9070 XT 16 Go et 32 Go de DDR5.
+
+engine:
+  flavor: fork
+  name: Avalon
+  repo: https://github.com/freriadoc/Avalon
+  version:
+    commit: TODO  # donné par `llama-server.exe --version`
+  binary: llama-server
+  backend: rocm
+  os: windows
+  env:
+    GGML_CUDA_MOE_PIN: "0"
+    GGML_CUDA_MOE_HOSTED_THREADS: "2"
+
+hardware_target:
+  gpu: AMD Radeon RX 9070 XT
+  vram_gb: 16
+  ram_gb: 32
+  cpu: AMD Ryzen 7 9800X3D
+
+model:
+  name: Qwen4-35B-A3B
+  repo: freriadoc/Qwen4-35B-A3B-Avalon-GGUF
+  quant: Avalon-IQ4K
+  files:
+    # sha256 publiés par Hugging Face. Ces GGUF ne se chargent que dans Avalon.
+    - path: Qwen4-35B-A3B-Avalon-IQ4K-00001-of-00003.gguf
+      sha256: c0303b387c21db53abca98002972ff951acb18919fa50de6d0b63192306ce43e
+    - path: Qwen4-35B-A3B-Avalon-IQ4K-00002-of-00003.gguf
+      sha256: 3a9d43694553d5f8387c5371fbd3201884fb40743da6c96d79d4767cb62b9974
+    - path: Qwen4-35B-A3B-Avalon-IQ4K-00003-of-00003.gguf
+      sha256: 64f04f06dd21fc75b09204a581c1026139f8cc99361e0a4e12ab426367155c8f
+    - path: mtp-Qwen4-35B-A3B-shared-Q8_0.gguf
+      sha256: f2dfb3d4d82b4c588977668d2aad666499a03c26b95282608bf66489fd3d78a3
+
+server_args:
+  - "-m"
+  - "{models}/Qwen4-35B-A3B-Avalon-IQ4K-00001-of-00003.gguf"
+  - "-md"
+  - "{models}/mtp-Qwen4-35B-A3B-shared-Q8_0.gguf"
+  # --fit (actif par défaut) place les poids denses en VRAM et les experts en RAM, en gardant 1200 Mio libres
+  - "--fit-target"
+  - "1200"
+  - "--load-mode"
+  - "mmap"
+  - "--lazy-mode"
+  - "on"
+  - "-t"
+  - "8"
+  - "-tb"
+  - "16"
+  - "-b"
+  - "4096"
+  - "-ub"
+  - "4096"
+  - "-c"
+  - "131072"
+  - "-fa"
+  - "on"
+  - "-ctk"
+  - "q8_0"
+  - "-ctv"
+  - "q4_0"
+  - "-ctkd"
+  - "q8_0"
+  - "-ctvd"
+  - "q4_0"
+  - "--spec-type"
+  - "draft-mtp"
+  - "--spec-draft-n-max"
+  - "3"
+  - "--spec-draft-p-min"
+  - "0.45"
+  - "-np"
+  - "1"
+  - "--cache-ram"
+  - "0"
+  - "--slot-prompt-similarity"
+  - "0.50"
+  - "--jinja"
+  - "--reasoning"
+  - "on"
+  - "--no-reasoning-preserve"
+
+sampling:
+  temp: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  penalties: {repeat: 1.0, presence: 0.0, frequency: 0.0}
+  seed: 42
+
+bench:
+  context_sizes_for_speed: [4096, 32768, 131072]
+  repeats: 3

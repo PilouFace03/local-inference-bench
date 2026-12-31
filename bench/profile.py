@@ -62,13 +62,13 @@ def _is(value, types) -> bool:
     return isinstance(value, types)
 
 
-def _todos(node, path=""):
+def todos(node, path=""):
     if isinstance(node, dict):
         for k, v in node.items():
-            yield from _todos(v, f"{path}.{k}" if path else str(k))
+            yield from todos(v, f"{path}.{k}" if path else str(k))
     elif isinstance(node, list):
         for i, v in enumerate(node):
-            yield from _todos(v, f"{path}[{i}]")
+            yield from todos(v, f"{path}[{i}]")
     elif isinstance(node, str) and re.search(r"\bTODO\b", node):
         yield path
 
@@ -110,7 +110,7 @@ def validate(data) -> list[str]:
             elif node[key] == "":
                 errors.append(f"champ vide : {prefix}{key}")
         errors += [f"champ inconnu : {prefix}{k}" for k in node if k not in fields]
-    errors += [f"TODO à compléter : {p}" for p in _todos(data)]
+    errors += [f"TODO à compléter : {p}" for p in todos(data)]
     if errors:
         return errors
 
@@ -175,13 +175,21 @@ def model_name(data: dict) -> str:
     return m.get("name") or re.sub(r"-GGUF$", "", m["repo"].rsplit("/", 1)[-1], flags=re.I)
 
 
-def load(path) -> dict:
-    """Profil validé, ou Rejected."""
+class Incomplete(Rejected):
+    """Seuls des TODO restent à remplir : listable, mais pas exécutable."""
+
+
+def load(path, allow_todo: bool = False) -> dict:
+    """Profil validé, ou Rejected (Incomplete s'il ne manque que des TODO)."""
     try:
         data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as e:
         raise Rejected(f"{path} illisible : {e}") from e
     errors = validate(data)
+    if errors and all(e.startswith("TODO") for e in errors):
+        if allow_todo:
+            return data
+        raise Incomplete(f"profil incomplet {path} :\n  - " + "\n  - ".join(errors))
     if errors:
         raise Rejected(f"profil invalide {path} :\n  - " + "\n  - ".join(errors))
     return data

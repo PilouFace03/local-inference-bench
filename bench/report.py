@@ -164,7 +164,7 @@ def model_page(name: str, results: list[dict], profiles: list[dict]) -> str:
     ran = {r["profile"]["name"] for r in results}
     for p in profiles:
         if p["name"] not in ran:
-            out += [f"## {p['name']} (pas encore mesuré)", p["description"].strip(), _config(p)]
+            out += [f"## {p['name']} ({'à compléter' if any(prof.todos(p)) else 'pas encore mesuré'})", p["description"].strip(), _config(p)]
     return "\n\n".join(out) + "\n"
 
 
@@ -193,7 +193,7 @@ def generate(root: Path = ROOT) -> list[Path]:
     for r in results:
         by_model[r["model"]][0].append(r)
     for path in sorted((root / "profiles").rglob("*.yaml")):
-        p = prof.load(path)
+        p = prof.load(path, allow_todo=True)
         by_model[prof.model_name(p)][1].append(p)
     for name, (runs, profiles) in sorted(by_model.items()):
         changed += _write(root / "models" / db.slug(name) / "README.md", model_page(name, runs, profiles))

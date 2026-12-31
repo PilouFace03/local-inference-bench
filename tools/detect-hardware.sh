@@ -45,21 +45,21 @@ fi
 echo "OS   : $os"
 echo "CPU  : ${cpu:-non détecté}"
 echo "RAM  : ${ram_gb:-?} Gio"
-best=0 dir=cpu-only-edge
+best=0 dirs=(cpu-only-edge)
 for i in "${!names[@]}"; do
   echo "GPU  : ${names[$i]}, ${vrams[$i]} Gio, ${drivers[$i]}"
   # le GPU le plus doté décide : un iGPU ne doit pas masquer la carte dédiée
   if awk -v a="${vrams[$i]}" -v b="$best" 'BEGIN {exit !(a > b && a >= 4)}'; then
     best=${vrams[$i]}
-    [ "${vendors[$i]}" = nvidia ] && dir=nvidia-cuda || dir=hybrid-amd-vulkan
+    [ "${vendors[$i]}" = nvidia ] && dirs=(nvidia-cuda) || dirs=(hybrid-amd-vulkan hybrid-amd-rocm)
   fi
 done
 [ ${#names[@]} -gt 0 ] || echo "GPU  : aucun GPU AMD ou NVIDIA détecté"
 
 echo
-echo "Famille recommandée : profiles/$dir"
+echo "Famille recommandée : ${dirs[*]/#/profiles/}"
 found=0
-for p in "$root/profiles/$dir"/*.yaml; do
+for d in "${dirs[@]}"; do for p in "$root/profiles/$d"/*.yaml; do
   [ -e "$p" ] || continue
   vram=$(sed -n 's/^  vram_gb:[[:space:]]*\([0-9.]*\).*/\1/p' "$p" | head -1)
   ram=$(sed -n 's/^  ram_gb:[[:space:]]*\([0-9.]*\).*/\1/p' "$p" | head -1)
@@ -70,5 +70,5 @@ for p in "$root/profiles/$dir"/*.yaml; do
   else
     echo "     ${p#"$root"/} (demande $vram Go de VRAM et $ram Go de RAM)"
   fi
-done
+done; done
 [ $found = 1 ] || echo "  Aucun profil adapté pour l'instant : voir « Ajouter un profil » dans le README."

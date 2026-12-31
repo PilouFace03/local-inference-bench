@@ -110,7 +110,7 @@ En mode `static`, préférez une machine virtuelle ou un compte dédié pour un 
 
 ## Ajouter un profil
 
-Copiez un profil existant dans `profiles/<famille>/`, adaptez-le, puis lancez `python -m bench validate <profil>`. Un champ inconnu, manquant ou laissé à `TODO` est refusé.
+Copiez un profil existant dans `profiles/<famille>/`, adaptez-le, puis lancez `python -m bench validate <profil>`. Un champ inconnu ou manquant est refusé. Un profil où il reste des `TODO` peut figurer dans le dépôt : il est affiché « à compléter », mais ne se lance pas.
 
 - `server_args` contient **tous** les flags, sauf `--host` et `--port`, ajoutés par le runner. Tout GGUF cité doit figurer dans `model.files`.
 - `engine.env` (facultatif) contient les variables d'environnement qui changent le comportement du moteur.

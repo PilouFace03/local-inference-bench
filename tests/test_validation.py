@@ -39,6 +39,14 @@ def test_profil_rejete(profile, field, value, expected):
     assert expected in "\n".join(prof.validate(profile))
 
 
+def test_profil_incomplet(profile, write_profile):
+    profile["engine"]["version"]["commit"] = "TODO"
+    path = write_profile(profile)
+    with pytest.raises(prof.Incomplete):
+        prof.load(path)
+    assert prof.load(path, allow_todo=True)["name"] == "test"
+
+
 def test_mainline_sans_repo(profile):
     profile["engine"].update(flavor="mainline")
     del profile["engine"]["repo"]

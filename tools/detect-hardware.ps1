@@ -37,21 +37,22 @@ if ($Json) {
 "CPU  : $cpu"
 "RAM  : $ram Gio"
 $best = 0
-$dir = 'cpu-only-edge'
+$dirs = @('cpu-only-edge')
 foreach ($g in $gpus) {
     "GPU  : $($g.name), $($g.vram_gb) Gio, pilote $($g.driver)"
     # le GPU le plus doté décide : un iGPU ne doit pas masquer la carte dédiée
     if ($g.vram_gb -ge 4 -and $g.vram_gb -gt $best) {
         $best = $g.vram_gb
-        $dir = if ($g.name -match 'NVIDIA|GeForce') { 'nvidia-cuda' } else { 'hybrid-amd-vulkan' }
+        $dirs = if ($g.name -match 'NVIDIA|GeForce') { @('nvidia-cuda') } else { @('hybrid-amd-vulkan', 'hybrid-amd-rocm') }
     }
 }
 if (-not $gpus) { 'GPU  : aucun GPU AMD ou NVIDIA détecté' }
 
 ''
-"Famille recommandée : profiles/$dir"
+"Famille recommandée : $(($dirs | ForEach-Object { "profiles/$_" }) -join ' ')"
 $found = $false
-foreach ($f in Get-ChildItem (Join-Path $root "profiles/$dir") -Filter *.yaml) {
+foreach ($f in $dirs | ForEach-Object { Get-ChildItem (Join-Path $root "profiles/$_") -Filter *.yaml }) {
+    $dir = $f.Directory.Name
     $text = Get-Content $f.FullName -Raw -Encoding UTF8
     $vram = if ($text -match '(?m)^  vram_gb:\s*([\d.]+)') { [double]::Parse($Matches[1], $inv) } else { 0 }
     $need = if ($text -match '(?m)^  ram_gb:\s*([\d.]+)') { [double]::Parse($Matches[1], $inv) } else { 0 }
