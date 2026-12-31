@@ -30,7 +30,7 @@ benchmarks/run-bench.sh profiles/<famille>/<profil>.yaml --models-dir /chemin/gg
 
 ```powershell
 # Windows
-benchmarks\run-bench.ps1 profiles\hybrid-amd-vulkan\qwen4-35b-a3b-avalon-128k.yaml --models-dir D:\gguf --binary D:\avalon\llama-server.exe
+benchmarks\run-bench.ps1 profiles\hybrid-amd-vulkan\qwen4-35b-a3b-llamacpp-128k.yaml --models-dir D:\gguf --binary D:\llama-cpp\llama-server.exe
 ```
 
 `--models-dir` remplace `{models}` dans le profil. Les variables `BENCH_MODELS_DIR` et `BENCH_LLAMA_SERVER` évitent de répéter ces deux options.

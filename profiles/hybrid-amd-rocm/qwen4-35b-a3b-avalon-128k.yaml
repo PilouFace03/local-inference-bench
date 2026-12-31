@@ -1,4 +1,5 @@
-# Réglage manuel de l'auteur du dépôt. Relevé hors banc le 31/12/2026 : environ 114 tok/s en génération et
+# Réglage manuel de l'auteur du dépôt. Relevé hors banc le 31/12/2026, contexte rempli de 0 à 8k tokens :
+# environ 114 tok/s en génération et
 # 459 tok/s en lecture du prompt. À confirmer par un run : ces chiffres n'entrent pas au leaderboard.
 #
 # Sous Windows, les DLL ROCm (TheRock) doivent être dans le PATH avant le lancement :
