@@ -1,0 +1,21 @@
+points: 1
+grading: script
+prompt: |
+  Écris un script Python 3 (bibliothèque standard uniquement) qui lit sur l'entrée standard des plages horaires, une par ligne, au format HH:MM-HH:MM (début avant fin, même journée), dans un ordre quelconque. Il fusionne les plages qui se chevauchent ou qui se touchent, puis affiche les plages obtenues au même format, triées par début, une par ligne. La dernière ligne affichée est « total N », où N est la durée totale couverte en minutes. Les lignes vides sont ignorées. Sans aucune plage, il affiche seulement « total 0 ».
+
+  Donne uniquement le script, dans un seul bloc de code ```python.
+expected:
+  language: python
+  timeout_s: 20
+  tests:
+    - stdin: "13:30-14:00\n09:00-10:15\n\n10:15-11:00\n09:30-09:45\n"
+      stdout: |
+        09:00-11:00
+        13:30-14:00
+        total 150
+    - stdin: "08:00-12:00\n08:30-09:00\n11:59-12:01\n"
+      stdout: |
+        08:00-12:01
+        total 241
+    - stdin: ""
+      stdout: total 0

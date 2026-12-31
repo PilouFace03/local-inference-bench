@@ -1,0 +1,11 @@
+points: 1
+grading: choice
+prompt: |
+  Quel est le gaz le plus abondant dans l'atmosphère terrestre ?
+  A) Le dioxygène
+  B) Le diazote
+  C) L'argon
+  D) Le dioxyde de carbone
+  Termine par une ligne au format exact « Réponse : <lettre> ».
+expected:
+  accept: [B, Le diazote, Diazote]

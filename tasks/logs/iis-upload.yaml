@@ -1,0 +1,28 @@
+points: 5
+grading: checks
+prompt: |
+  Extrait d'un journal IIS. Des utilisateurs signalent que l'envoi de certains fichiers échoue.
+
+  ```
+  #Fields: date time cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip sc-status sc-substatus sc-win32-status cs-bytes time-taken
+  2026-03-11 09:12:01 GET /index.html - 443 - 10.0.4.17 200 0 0 512 3
+  2026-03-11 09:12:04 GET /favicon.ico - 443 - 10.0.4.17 404 0 2 498 1
+  2026-03-11 09:12:22 POST /api/documents - 443 ACME\lnguyen 10.0.4.17 201 0 0 18220410 2140
+  2026-03-11 09:13:40 GET /api/documents - 443 - 10.0.4.22 401 2 5 611 1
+  2026-03-11 09:13:40 GET /api/documents - 443 ACME\psilva 10.0.4.22 200 0 0 702 38
+  2026-03-11 09:14:09 POST /api/documents - 443 ACME\psilva 10.0.4.22 404 13 0 41877312 12
+  2026-03-11 09:15:27 POST /api/documents - 443 ACME\lnguyen 10.0.4.17 201 0 0 27011877 3012
+  2026-03-11 09:16:55 POST /api/documents - 443 ACME\mroux 10.0.4.31 404 13 0 36700533 9
+  ```
+
+  Le « 404 » laisse croire que l'URL n'existe pas. Explique en quatre lignes au plus la vraie cause, le code complet (statut.sous-statut) et le réglage IIS à modifier.
+expected:
+  required:
+    - name: code 404.13
+      any_of: ['404[.,]13', '404 13']
+    - name: requête trop volumineuse
+      any_of: ['trop (gros|grand|volumineu|lourd)', '(taille|limite|contenu|longueur).{0,80}(depass|maxim|limit|excede)', '(depass|excede).{0,60}(taille|limite|30)']
+    - name: réglage maxAllowedContentLength
+      any_of: ['maxallowedcontentlength']
+  forbidden: ['url (est )?(incorrecte|erronee|inexistante)']
+  max_words: 130

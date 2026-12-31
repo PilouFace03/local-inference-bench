@@ -1,0 +1,33 @@
+points: 5
+grading: checks
+prompt: |
+  Un conteneur redémarre toutes les vingt minutes environ.
+
+  ```
+  $ docker ps -a --filter name=indexer
+  CONTAINER ID   IMAGE              STATUS                       NAMES
+  4be1c02d9a77   acme/indexer:2.8   Exited (137) 14 seconds ago  indexer
+
+  $ docker logs --tail 6 indexer
+  10:41:02 INFO  Indexer 2.8 starting, JAVA_TOOL_OPTIONS=-Xmx1g
+  10:41:03 WARN  TLS certificate for search.internal expires in 21 days
+  10:52:47 INFO  batch 118/400 done, heap used 391M
+  10:58:20 INFO  batch 176/400 done, heap used 468M
+  11:01:12 WARN  slow response from search.internal (1204 ms)
+  11:02:05 INFO  batch 214/400 done, heap used 507M
+
+  $ docker inspect indexer --format '{{json .State}} {{.HostConfig.Memory}}'
+  {"Status":"exited","Running":false,"OOMKilled":true,"ExitCode":137,"Error":""} 536870912
+  ```
+
+  En quatre lignes au plus : pourquoi le conteneur s'arrête-t-il, quelle incohérence de configuration l'explique (donne les deux valeurs), et que faut-il changer ?
+expected:
+  required:
+    - name: tué par manque de mémoire
+      any_of: ['oom', '(manque|depass\w*|limite|epuis\w*|insuffisan\w*).{0,40}memoire', 'memoire.{0,60}(depass|limite|insuffisan|epuis)']
+    - name: limite de 512 Mo
+      any_of: ['512', '536870912', '536[ ,.]?870', '0[.,]5 ?g']
+    - name: tas de 1 Go
+      any_of: ['xmx', '\b1 ?g(o|b|io|ib)?\b', '1024']
+  forbidden: ['certificat (tls )?(est|a) (la cause|expire)']
+  max_words: 130

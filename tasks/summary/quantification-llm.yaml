@@ -1,0 +1,19 @@
+points: 1
+grading: checks
+prompt: |
+  Résume ce texte en 70 mots maximum, en français. Le lecteur veut savoir ce qu'est la quantification, ce qu'elle apporte et ce qu'elle coûte.
+
+  Les poids d'un modèle de langage sont en général publiés sur 16 bits. La quantification les représente sur moins de bits, souvent 4, en regroupant les valeurs par blocs qui partagent un facteur d'échelle. Un modèle de 35 milliards de paramètres passe ainsi d'environ 70 Go à environ 20 Go, et peut tenir sur une machine de bureau. Le gain ne concerne pas que la place : lors de la génération, la vitesse est surtout limitée par la bande passante mémoire, donc lire moins d'octets par token accélère le calcul. En contrepartie, la précision baisse. La perte est faible à 5 ou 6 bits, reste souvent acceptable à 4 bits, mais devient nette en dessous de 3 bits. Une matrice d'importance, calculée sur un corpus d'exemples, permet de préserver davantage les poids qui comptent le plus. Attention : le cache d'attention n'est pas inclus dans ces chiffres et grandit avec la longueur du contexte.
+expected:
+  max_words: 70
+  required:
+    - name: moins de bits par poids
+      any_of: ['moins de bits', '16.{0,60}\b4\b', '(reduit|diminu|baiss|compress).{0,60}(bits|precision|poids)', '\b4 bits']
+    - name: gain de place chiffré
+      any_of: ['\b70\b.{0,50}\b20\b', '\b20 ?go\b']
+    - name: accélération
+      any_of: ['acceler', 'rapid', 'vitesse', 'bande passante']
+    - name: perte de précision
+      any_of: ['(perte|perd|baisse|degrad|recul|diminu\w*).{0,60}(precision|qualite)', '(precision|qualite).{0,60}(perte|baisse|degrad|diminu|souffr|recul)', '(perte|degradation)s?.{0,60}bits']
+    - name: seuil de 3 bits
+      any_of: ['\b3 bits', 'trois bits']

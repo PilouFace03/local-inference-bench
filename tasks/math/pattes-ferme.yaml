@@ -1,0 +1,7 @@
+points: 1
+grading: number
+prompt: |
+  Dans une ferme, il y a 5 vaches, 3 cochons et 10 poules. Combien y a-t-il de pattes en tout ?
+  Termine par une ligne au format exact « Réponse : <nombre> ».
+expected:
+  value: 52

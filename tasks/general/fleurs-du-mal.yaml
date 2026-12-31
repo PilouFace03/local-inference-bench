@@ -1,0 +1,11 @@
+points: 1
+grading: choice
+prompt: |
+  Qui a écrit « Les Fleurs du mal » ?
+  A) Paul Verlaine
+  B) Arthur Rimbaud
+  C) Charles Baudelaire
+  D) Victor Hugo
+  Termine par une ligne au format exact « Réponse : <lettre> ».
+expected:
+  accept: [C, Charles Baudelaire, Baudelaire]

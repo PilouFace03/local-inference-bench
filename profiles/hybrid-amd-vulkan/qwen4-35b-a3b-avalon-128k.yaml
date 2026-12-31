@@ -1,0 +1,72 @@
+# Avalon compilé avec Vulkan. À lire avant de lancer :
+#  - le cache d'experts d'Avalon n'existe que dans son backend CUDA/HIP. Sous Vulkan il est inactif, et
+#    --fit laisserait quand même tous les experts en RAM : d'où « --moe-cache off », qui rend à --fit le
+#    droit de remplir la VRAM avec des couches entières.
+#  - Avalon n'a pas de noyau Vulkan pour QSA_SELECT, QSA_DECODE, PLE_MIX et SSM_CONV_DIL.
+# Vérifié dans le code du commit ci-dessous. Les flags existent, mais ce profil n'a encore été mesuré sur aucune carte.
+name: qwen4-35b-a3b-avalon-128k
+description: >-
+  Qwen4-35B-A3B UD-IQ4_XS sur Avalon (Vulkan), 128k de contexte, RX 9070 XT 16 Go et 32 Go de DDR5.
+  Point de départ non réglé, sans MTP.
+
+engine:
+  flavor: fork
+  name: Avalon
+  repo: https://github.com/freriadoc/Avalon
+  version:
+    # commit seul : le numéro de build d'Avalon compte les commits du clone et change avec un clone partiel
+    commit: "0a9a0737285229f7a0373dad2b3cd1123cee0395"
+  binary: llama-server
+  backend: vulkan
+  os: windows
+
+hardware_target:
+  gpu: AMD Radeon RX 9070 XT
+  vram_gb: 16
+  ram_gb: 32
+  cpu: non précisé
+
+model:
+  repo: unsloth/Qwen4-35B-A3B-GGUF
+  quant: UD-IQ4_XS
+  files:
+    # sha256 publiés par Hugging Face
+    - path: UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+      sha256: 9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832
+    - path: UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+      sha256: 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+
+server_args:
+  - "-m"
+  - "{models}/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+  - "-c"
+  - "131072"
+  - "-b"
+  - "2048"
+  - "-ub"
+  - "2048"
+  - "-fa"
+  - "on"
+  - "-ctk"
+  - "q8_0"
+  - "-ctv"
+  - "q8_0"
+  - "--fit"        # choisit -ngl et la part d'experts en RAM selon la VRAM libre
+  - "on"
+  - "--moe-cache"  # flag propre à Avalon
+  - "off"
+  - "--parallel"
+  - "1"
+  - "--jinja"
+
+sampling:          # mode raisonnement, valeurs recommandées par Qwen
+  temp: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  penalties: {repeat: 1.0, presence: 0.0, frequency: 0.0}
+  seed: 42
+
+bench:
+  context_sizes_for_speed: [4096, 32768, 131072]
+  repeats: 3

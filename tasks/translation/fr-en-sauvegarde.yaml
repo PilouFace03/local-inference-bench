@@ -1,0 +1,15 @@
+points: 1
+grading: checks
+prompt: |
+  Traduis en anglais technique. Donne uniquement la traduction.
+
+  « Avant la mise à niveau, effectuez une sauvegarde complète de la base de données, puis arrêtez le service. En cas d'échec, restaurez la sauvegarde et consultez le journal des erreurs. Les identifiants de connexion ne doivent jamais être stockés en clair. »
+expected:
+  required:
+    - {name: upgrade, any_of: ['upgrad']}
+    - {name: full backup, any_of: ['(full|complete) (database )?back ?up', 'back up the (entire|whole|full) database']}
+    - {name: restore, any_of: ['restor']}
+    - {name: error log, any_of: ['error logs?\b']}
+    - {name: credentials, any_of: ['credentials', 'login details']}
+    - {name: plain text, any_of: ['(plain|clear) ?-?text', 'in the clear', 'unencrypted']}
+  forbidden: ['\bsafeguard', 'error journal', 'journal of errors', '\bidentifiants\b', 'login identifiers', 'in clear\b(?!-| ?text)']

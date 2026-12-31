@@ -1,0 +1,22 @@
+points: 1
+grading: script
+prompt: |
+  Écris un script PowerShell compatible avec Windows PowerShell 5.1 et PowerShell 7, sans module externe. Il reçoit en premier argument positionnel le chemin d'un fichier texte contenant un nom de machine par ligne. Il cherche les noms présents plusieurs fois, sans tenir compte de la casse ni des espaces en début et fin de ligne. Les lignes vides sont ignorées.
+
+  Il affiche une ligne « NOM nombre » par doublon (nom en majuscules, une espace, nombre d'occurrences), triée par nom. S'il n'y a aucun doublon, il affiche exactement « aucun doublon ».
+
+  Donne uniquement le script, dans un seul bloc de code ```powershell.
+expected:
+  language: powershell
+  timeout_s: 60
+  tests:
+    - args: [machines.txt]
+      files:
+        machines.txt: "srv02\nSRV01\n  srv01 \npc-7\n\nSrv02\nsrv02\n"
+      stdout: |
+        SRV01 2
+        SRV02 3
+    - args: [uniques.txt]
+      files:
+        uniques.txt: "alpha\nbeta\n\n\n"
+      stdout: aucun doublon

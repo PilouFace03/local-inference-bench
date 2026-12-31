@@ -1,0 +1,7 @@
+points: 1
+grading: number
+prompt: |
+  On numérote les pages d'un livre de 1 à 250. Combien de chiffres écrit-on en tout ? (Le nombre 12 compte pour deux chiffres.)
+  Termine par une ligne au format exact « Réponse : <nombre> ».
+expected:
+  value: 642

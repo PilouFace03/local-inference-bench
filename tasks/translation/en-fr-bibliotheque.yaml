@@ -1,0 +1,15 @@
+points: 1
+grading: checks
+prompt: |
+  Traduis en français technique. Donne uniquement la traduction.
+
+  "This library is deprecated and will be removed in the next major release. Eventually, all callers must migrate to the new API. The current implementation has a race condition that may cause silent data corruption."
+expected:
+  required:
+    - {name: bibliothèque, any_of: ['bibliotheque']}
+    - {name: obsolète, any_of: ['obsolete', 'depreci']}
+    - {name: version majeure, any_of: ['(version|parution|livraison) majeure']}
+    - {name: à terme, any_of: ['a terme', 'finalement', 'au final', 'tot ou tard', 'en fin de compte', 'a la longue']}
+    - {name: situation de compétition, any_of: ['(situation|condition) de (competition|concurrence|course)', 'concurrence critique', 'acces concurrents?', 'race condition']}
+    - {name: corruption silencieuse, any_of: ['corruption.{0,20}silencieu', 'silencieu.{0,30}(corr|donnees)', 'corr.{0,30}(sans avertissement|silencieu)']}
+  forbidden: ['librairie', 'eventuellement', 'relache majeure']

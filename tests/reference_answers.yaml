@@ -1,0 +1,148 @@
+logs/java-pool-connexions:
+  good: |
+    1. CsvExportService.java, ligne 88 (openCursor).
+    2. L'export ouvre une connexion et ne la ferme jamais : cette fuite épuise le pool Hikari (10 sur 10 actives).
+  bad: OrderRepository.java:57 exécute une requête trop lente, il faut augmenter le délai du pool.
+logs/systemd-dependances:
+  good: |
+    Le disque d'UUID 7c1e9f0a-44b2 n'est pas apparu avant l'expiration du délai. /srv/pgdata n'a donc pas été monté,
+    PostgreSQL n'a pas démarré et l'API n'a pas pu s'y connecter. Vérifier d'abord /etc/fstab.
+  bad: L'API plante car le port 5432 est refusé. Relancer api.service et vérifier api.conf.
+logs/iis-upload:
+  good: |
+    Code 404.13 : le filtrage des demandes rejette un corps trop volumineux (limite de 30 Mo par défaut).
+    Augmenter maxAllowedContentLength dans requestFiltering.
+  bad: La route /api/documents n'existe pas pour ces utilisateurs, il faut corriger le routage.
+logs/docker-oom:
+  good: |
+    Le noyau tue le conteneur par manque de mémoire (OOMKilled, code 137). La JVM a droit à 1 Go de tas (-Xmx1g) alors que
+    le conteneur est limité à 512 Mo. Réduire -Xmx à 384m ou augmenter la limite.
+  bad: Le certificat TLS est la cause, search.internal répond trop lentement. Renouveler le certificat.
+scripts/python-statuts-http:
+  good: |
+    ```python
+    import re, sys
+    from collections import Counter
+    rx = re.compile(r'^\S+ \S+ \S+ \[[^\]]+\] "[^"]*" (\d{3}) (?:\d+|-)\s*$')
+    c = Counter()
+    with open(sys.argv[1], encoding="utf-8") as f:
+        for line in f:
+            m = rx.match(line)
+            if m:
+                c[m[1]] += 1
+    for code, n in sorted(c.items(), key=lambda x: (-x[1], x[0])):
+        print(code, n)
+    if not c:
+        print("aucune donnee")
+    ```
+  bad: |
+    ```python
+    import sys
+    from collections import Counter
+    for code, n in Counter(l.split()[8] for l in open(sys.argv[1])).items():
+        print(code, n)
+    ```
+scripts/python-intervalles:
+  good: |
+    ```python
+    import sys
+    def m(t):
+        h, mn = t.split(":")
+        return int(h) * 60 + int(mn)
+    r = sorted(tuple(map(m, l.strip().split("-"))) for l in sys.stdin if l.strip())
+    out = []
+    for a, b in r:
+        if out and a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    for a, b in out:
+        print(f"{a//60:02}:{a%60:02}-{b//60:02}:{b%60:02}")
+    print("total", sum(b - a for a, b in out))
+    ```
+  bad: |
+    ```python
+    import sys
+    for l in sorted(sys.stdin):
+        print(l.strip())
+    ```
+scripts/powershell-csv-totaux:
+  good: |
+    ```powershell
+    param([string]$Path)
+    $inv = [Globalization.CultureInfo]::InvariantCulture
+    Import-Csv -Path $Path -Delimiter ';' -Encoding UTF8 | Where-Object { $_.montant } | Group-Object service |
+      Sort-Object Name | ForEach-Object {
+        $t = [decimal]0
+        foreach ($r in $_.Group) { $t += [decimal]::Parse($r.montant, $inv) }
+        '{0}={1}' -f $_.Name, $t.ToString('0.00', $inv)
+      }
+    ```
+  bad: |
+    ```powershell
+    param([string]$Path)
+    Import-Csv $Path -Delimiter ';' | Group-Object service | ForEach-Object {
+      "$($_.Name)=$(($_.Group | Measure-Object montant -Sum).Sum)" }
+    ```
+scripts/powershell-doublons:
+  good: |
+    ```powershell
+    param([string]$Path)
+    $d = @(Get-Content -Path $Path | ForEach-Object { $_.Trim().ToUpperInvariant() } | Where-Object { $_ } |
+      Group-Object | Where-Object { $_.Count -gt 1 } | Sort-Object Name)
+    if ($d.Count -eq 0) { 'aucun doublon' } else { $d | ForEach-Object { "$($_.Name) $($_.Count)" } }
+    ```
+  bad: |
+    ```powershell
+    param([string]$Path)
+    Get-Content $Path | Group-Object | Where-Object Count -gt 1 | ForEach-Object { "$($_.Name) $($_.Count)" }
+    ```
+summary/incident-certificat:
+  good: >-
+    Le 3 février, le certificat TLS du répartiteur interne a expiré : son renouvellement échouait depuis le 12 janvier à
+    cause d'un jeton DNS révoqué, et l'alerte n'était lue par personne. L'indisponibilité a duré de 02:00 à 07:20 et fait
+    perdre 1 840 commandes, sans perte de données. L'astreinte recevra désormais une alerte 21 jours avant l'expiration.
+  bad: Un déploiement raté a rendu le site indisponible une partie de la nuit. Il a été annulé.
+summary/journal-sqlite:
+  good: >-
+    Le mode WAL ajoute les modifications à un fichier séparé : les lecteurs continuent pendant une écriture, et il est en
+    général plus rapide que le journal d'annulation. Il n'accepte qu'un seul écrivain à la fois, ne fonctionne pas sur un
+    système de fichiers réseau, et une lecture très longue fait grossir le fichier WAL.
+  bad: SQLite est une base de données embarquée qui propose deux journaux différents.
+summary/quantification-llm:
+  good: >-
+    La quantification stocke les poids sur moins de bits, souvent 4 au lieu de 16. Un modèle de 35 milliards de paramètres
+    passe de 70 à 20 Go et génère plus vite, car la bande passante mémoire limite le débit : le calcul est accéléré. La
+    perte de précision est faible à 5 ou 6 bits, acceptable à 4, nette sous 3 bits.
+  bad: La quantification rend les modèles meilleurs et plus longs.
+translation/fr-en-sauvegarde:
+  good: >-
+    "Before upgrading, perform a full backup of the database, then stop the service. If the upgrade fails, restore the
+    backup and check the error log. Login credentials must never be stored in plain text."
+  bad: Before the update, make a safeguard of the base, then stop the service. Identifiers must not be stored in clear.
+translation/fr-en-concurrence:
+  good: >-
+    The main thread waits for the lock to be released. If two threads acquire the locks in a different order, a deadlock
+    can occur. Use a queue to distribute the load across processes.
+  bad: The principal execution wire waits for the lock. An interblocking can happen. Use a waiting line for the charge.
+translation/en-fr-bibliotheque:
+  good: >-
+    Cette bibliothèque est obsolète et sera supprimée dans la prochaine version majeure. À terme, tous les appelants
+    devront migrer vers la nouvelle API. L'implémentation actuelle présente une situation de compétition susceptible de
+    provoquer une corruption silencieuse des données.
+  bad: Cette librairie est dépréciée. Éventuellement, tous les appelants doivent migrer vers la nouvelle API.
+translation/en-fr-reseau:
+  good: >-
+    Le pare-feu rejette les paquets entrants lorsque la limite de bande passante est dépassée. Vérifiez le débit réel et la
+    latence de chaque interface réseau avant de relever le seuil.
+  bad: Le mur de feu jette les paquets quand la largeur de bande est dépassée. Vérifiez le débit actuel.
+general/capitale-australie: {good: "Réponse : Canberra", bad: "Réponse : Sydney"}
+general/fleurs-du-mal: {good: "Réponse : C", bad: "Réponse : A"}
+general/atmosphere: {good: "C'est l'azote.\nRéponse : B", bad: "Réponse : A"}
+general/tungstene: {good: "Réponse : W", bad: "Réponse : Tu"}
+general/mur-de-berlin: {good: "Réponse : 1989", bad: "Réponse : 1991"}
+math/pattes-ferme: {good: "Réponse : 52", bad: "Réponse : 36"}
+math/escargot-puits: {good: "Réponse : 5", bad: "Réponse : 6"}
+math/telechargement: {good: "Réponse : 80 minutes", bad: "Réponse : 64"}
+math/numerotation-pages: {good: "Réponse : 642", bad: "Réponse : 750"}
+math/remises: {good: "Réponse : 175,50 €", bad: "Réponse : 168"}

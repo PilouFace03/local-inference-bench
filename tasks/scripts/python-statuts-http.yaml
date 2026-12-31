@@ -1,0 +1,33 @@
+points: 1
+grading: script
+prompt: |
+  Écris un script Python 3 (bibliothèque standard uniquement) qui reçoit en premier argument le chemin d'un journal d'accès au format commun, par exemple :
+
+  10.0.0.5 - - [11/Mar/2026:09:12:01 +0100] "GET /index.html HTTP/1.1" 200 5120
+
+  Il compte les lignes par code de statut HTTP et affiche une ligne « code nombre » par code (séparés par une espace), du plus fréquent au moins fréquent. À égalité, le plus petit code d'abord. Les lignes qui ne respectent pas ce format sont ignorées. Si aucune ligne n'est valide, il affiche exactement « aucune donnee ».
+
+  Donne uniquement le script, dans un seul bloc de code ```python.
+expected:
+  language: python
+  timeout_s: 20
+  tests:
+    - args: [access.log]
+      files:
+        access.log: |
+          10.0.0.5 - - [11/Mar/2026:09:12:01 +0100] "GET /index.html HTTP/1.1" 200 5120
+          10.0.0.5 - - [11/Mar/2026:09:12:02 +0100] "GET /absent HTTP/1.1" 404 210
+          10.0.0.6 - - [11/Mar/2026:09:12:03 +0100] "GET /500 HTTP/1.1" 200 88
+          ligne tronquee 500
+          10.0.0.7 - alice [11/Mar/2026:09:12:04 +0100] "POST /api HTTP/1.1" 500 -
+          10.0.0.7 - alice [11/Mar/2026:09:12:09 +0100] "GET /a b HTTP/1.1" 200 12
+      stdout: |
+        200 3
+        404 1
+        500 1
+    - args: [vide.log]
+      files:
+        vide.log: |
+
+          pas un journal
+      stdout: aucune donnee

@@ -1,0 +1,19 @@
+points: 1
+grading: checks
+prompt: |
+  Résume ce texte technique en 70 mots maximum, en français, pour un développeur qui doit choisir un mode de journalisation.
+
+  Par défaut, SQLite utilise un journal d'annulation : avant de modifier une page, il copie son ancien contenu dans un fichier séparé, puis écrit directement dans la base. Pendant l'écriture finale, les lecteurs sont bloqués. Le mode WAL (Write-Ahead Logging) inverse ce principe : les modifications sont ajoutées à la fin d'un fichier « -wal » et la base n'est mise à jour que plus tard, lors d'un point de contrôle, déclenché par défaut quand le fichier atteint 1000 pages. Les lecteurs continuent donc à lire pendant qu'un écrivain travaille, mais il n'y a toujours qu'un seul écrivain à la fois. Le mode WAL est en général plus rapide, car il écrit moins et de façon séquentielle. Il a toutefois des limites : tous les processus doivent être sur la même machine, puisqu'ils partagent un index en mémoire, ce qui exclut les systèmes de fichiers réseau. Par ailleurs, une lecture très longue empêche le point de contrôle d'aboutir et laisse le fichier WAL grossir.
+expected:
+  max_words: 70
+  required:
+    - name: lecture pendant l'écriture
+      any_of: ['(lect(eurs?|ures?)|lire).{0,80}(pendant|simultane|concurren|parallele|meme temps|sans (etre )?bloqu|(non|pas|plus) bloqu|continu|malgre)', '(sans|ne) bloque[rn]?.{0,20}(lect|pas)', '(simultane|concurren|parallele).{0,40}lect']
+    - name: un seul écrivain
+      any_of: ['(un seul|seul un|unique) (ecrivain|redacteur|processus)', 'ecrivain unique', 'une seule ecriture']
+    - name: pas de système de fichiers réseau
+      any_of: ['reseau', 'nfs', 'meme machine']
+    - name: le WAL peut grossir
+      any_of: ['gross', 'gonfl', 'augment', 'croit', 'croitre', 'enfl', 'taille du (fichier )?wal']
+    - name: plus rapide
+      any_of: ['rapid', 'performan', 'vite']

@@ -1,0 +1,33 @@
+points: 5
+grading: checks
+prompt: |
+  Après un redémarrage, l'API ne répond plus. Extrait de `journalctl -b` :
+
+  ```
+  mars 11 06:00:03 srv01 systemd[1]: Starting systemd-timesyncd.service - Network Time Synchronization...
+  mars 11 06:00:04 srv01 kernel: ACPI Warning: SystemIO range conflicts with OpRegion (20260112/utaddress-204)
+  mars 11 06:00:05 srv01 systemd-networkd[612]: eno1: Link UP
+  mars 11 06:01:33 srv01 systemd[1]: dev-disk-by\x2duuid-7c1e9f0a\x2d44b2.device: Job dev-disk-by\x2duuid-7c1e9f0a\x2d44b2.device/start timed out.
+  mars 11 06:01:33 srv01 systemd[1]: Timed out waiting for device dev-disk-by\x2duuid-7c1e9f0a\x2d44b2.device - /dev/disk/by-uuid/7c1e9f0a-44b2.
+  mars 11 06:01:33 srv01 systemd[1]: Dependency failed for srv-pgdata.mount - /srv/pgdata.
+  mars 11 06:01:33 srv01 systemd[1]: srv-pgdata.mount: Job srv-pgdata.mount/start failed with result 'dependency'.
+  mars 11 06:01:33 srv01 systemd[1]: Dependency failed for postgresql.service - PostgreSQL RDBMS.
+  mars 11 06:01:33 srv01 systemd[1]: postgresql.service: Job postgresql.service/start failed with result 'dependency'.
+  mars 11 06:01:34 srv01 systemd[1]: Started api.service - API metier.
+  mars 11 06:01:36 srv01 api[1184]: FATAL could not connect to 127.0.0.1:5432: connection refused
+  mars 11 06:01:36 srv01 systemd[1]: api.service: Main process exited, code=exited, status=1/FAILURE
+  mars 11 06:01:41 srv01 systemd[1]: api.service: Start request repeated too quickly.
+  ```
+
+  Quelle est la cause première de la panne, et quelle est la chaîne qui mène jusqu'à l'API ? Donne aussi le fichier de configuration à vérifier en premier. Cinq lignes au plus.
+expected:
+  required:
+    - name: disque ou UUID introuvable
+      any_of: ['7c1e9f0a', '(disque|peripherique|volume|partition|uuid|device).{0,80}(introuvable|absent|timeout|time-out|expire|delai|pas (apparu|detecte|trouve|disponible)|manquant)']
+    - name: montage /srv/pgdata
+      any_of: ['pgdata']
+    - name: PostgreSQL non démarré
+      any_of: ['postgres']
+    - name: fstab
+      any_of: ['fstab', 'srv-pgdata\.mount']
+  max_words: 160

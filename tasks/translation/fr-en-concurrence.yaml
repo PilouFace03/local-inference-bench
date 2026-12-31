@@ -1,0 +1,15 @@
+points: 1
+grading: checks
+prompt: |
+  Traduis en anglais technique. Donne uniquement la traduction.
+
+  « Le fil d'exécution principal attend la libération du verrou. Si deux fils prennent les verrous dans un ordre différent, un interblocage peut survenir. Utilisez une file d'attente pour répartir la charge entre les processus. »
+expected:
+  required:
+    - {name: main thread, any_of: ['main thread']}
+    - {name: lock, any_of: ['\block']}
+    - {name: released, any_of: ['releas', 'freed']}
+    - {name: deadlock, any_of: ['deadlock']}
+    - {name: queue, any_of: ['queue']}
+    - {name: load, any_of: ['\bload', 'workload']}
+  forbidden: ['execution (wire|yarn|string)', 'interblock', 'waiting line', '\bcharge\b']
