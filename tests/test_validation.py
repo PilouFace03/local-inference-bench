@@ -65,6 +65,15 @@ def test_parse_version(text, build, commit):
     assert launcher.parse_version(text) == {"build": build, "commit": commit}
 
 
+@pytest.mark.skipif(launcher.WINDOWS, reason="script POSIX")
+def test_binaire_muet(tmp_path):
+    exe = tmp_path / "llama-server"
+    exe.write_text("#!/bin/sh\nexit 53\n")
+    exe.chmod(0o755)
+    with pytest.raises(Rejected, match="DLL"):
+        launcher._probe(str(exe), "--version", None)
+
+
 def test_version_identique():
     launcher.check_version({"commit": "0a9a0737285229"}, {"build": 1, "commit": "0a9a073"}, "t")
     launcher.check_version({"build": "b6123"}, {"build": 6123, "commit": None}, "t")

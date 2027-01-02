@@ -14,7 +14,7 @@ engine:
   name: Avalon
   repo: https://github.com/freriadoc/Avalon
   version:
-    commit: TODO  # donné par `llama-server.exe --version`
+    commit: "f5b355f0a5304242c4b32e37564d1f05878e4f8d"
   binary: llama-server
   backend: rocm
   os: windows

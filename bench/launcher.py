@@ -70,6 +70,10 @@ def _probe(binary: str, flag: str, env: dict | None) -> str:
                            timeout=60, env=env, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise Rejected(f"`{binary} {flag}` a échoué : {e}") from e
+    if p.returncode and not (p.stdout + p.stderr).strip():
+        # sous Windows, une DLL introuvable arrête le programme sans aucun message
+        raise Rejected(f"`{binary} {flag}` s'arrête sans rien afficher (code {p.returncode}). Il manque sans doute "
+                       "une DLL : ajoutez le dossier bin de ROCm, CUDA ou Vulkan au PATH, puis relancez.")
     return p.stdout + "\n" + p.stderr  # --version écrit sur stderr
 
 

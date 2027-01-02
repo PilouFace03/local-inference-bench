@@ -4,11 +4,11 @@
 
 [← Leaderboard](../../README.md#leaderboard)
 
-## qwen4-35b-a3b-avalon-rocm-128k (à compléter)
+## qwen4-35b-a3b-avalon-rocm-128k (pas encore mesuré)
 
 Qwen4-35B-A3B Avalon-IQ4K sur Avalon (ROCm), 128k de contexte, cache d'experts en VRAM et MTP, RX 9070 XT 16 Go et 32 Go de DDR5.
 
-- Moteur : [Avalon](https://github.com/freriadoc/Avalon) `TODO` (fork), rocm, windows
+- Moteur : [Avalon](https://github.com/freriadoc/Avalon) `f5b355f0a5304242c4b32e37564d1f05878e4f8d` (fork), rocm, windows
 - Poids : [freriadoc/Qwen4-35B-A3B-Avalon-GGUF](https://huggingface.co/freriadoc/Qwen4-35B-A3B-Avalon-GGUF), Avalon-IQ4K
   - `Qwen4-35B-A3B-Avalon-IQ4K-00001-of-00003.gguf` (sha256 `c0303b387c21db53abca98002972ff951acb18919fa50de6d0b63192306ce43e`)
   - `Qwen4-35B-A3B-Avalon-IQ4K-00002-of-00003.gguf` (sha256 `3a9d43694553d5f8387c5371fbd3201884fb40743da6c96d79d4767cb62b9974`)
