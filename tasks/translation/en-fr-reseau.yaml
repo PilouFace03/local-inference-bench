@@ -1,0 +1,15 @@
+points: 1
+grading: checks
+prompt: |
+  Traduis en français technique. Donne uniquement la traduction.
+
+  "The firewall drops incoming packets when the bandwidth limit is exceeded. Check the actual throughput and the latency on each network interface before you raise the threshold."
+expected:
+  required:
+    - {name: pare-feu, any_of: ['pare-?feu']}
+    - {name: paquets entrants, any_of: ['paquets entrants']}
+    - {name: bande passante, any_of: ['bande passante']}
+    - {name: débit, any_of: ['debit']}
+    - {name: latence, any_of: ['latence']}
+    - {name: seuil, any_of: ['seuil']}
+  forbidden: ['debit actuel', 'largeur de bande', 'mur de feu', 'coupe-feu']

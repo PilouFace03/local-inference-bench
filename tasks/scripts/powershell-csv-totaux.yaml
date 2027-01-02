@@ -1,0 +1,30 @@
+points: 1
+grading: script
+prompt: |
+  Écris un script PowerShell compatible avec Windows PowerShell 5.1 et PowerShell 7, sans module externe. Il reçoit en premier argument positionnel le chemin d'un fichier CSV (séparateur « ; », encodage UTF-8, en-tête « service;montant »). Les montants utilisent le point comme séparateur décimal, quelle que soit la langue de la machine.
+
+  Il affiche une ligne « service=total » par service, triée par nom de service, avec exactement deux décimales et un point décimal (ex. « achats=12.50 »). Les lignes dont le montant est vide sont ignorées. Il n'affiche rien d'autre.
+
+  Donne uniquement le script, dans un seul bloc de code ```powershell.
+expected:
+  language: powershell
+  timeout_s: 60
+  tests:
+    - args: [depenses.csv]
+      files:
+        depenses.csv: |
+          service;montant
+          ventes;100.25
+          achats;12.5
+          ventes;0.75
+          support;
+          achats;7
+      stdout: |
+        achats=19.50
+        ventes=101.00
+    - args: [un.csv]
+      files:
+        un.csv: |
+          service;montant
+          paie;1250.1
+      stdout: paie=1250.10

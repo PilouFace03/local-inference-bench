@@ -1,0 +1,7 @@
+points: 1
+grading: choice
+prompt: |
+  Quelle est la capitale de l'Australie ?
+  Termine par une ligne au format exact « Réponse : <nom de la ville> ».
+expected:
+  accept: [Canberra]

@@ -1,0 +1,36 @@
+points: 5
+grading: checks
+prompt: |
+  Voici le journal d'une application Java. Les utilisateurs voient des erreurs 500 depuis 14:07.
+
+  ```
+  2026-03-11 14:02:10.118  INFO [main] c.a.shop.Application : Started Application in 8.412 seconds
+  2026-03-11 14:03:55.902  WARN [http-nio-8080-exec-4] c.a.shop.web.CartController : Panier 88121 vide, redirection
+  2026-03-11 14:05:31.447  WARN [HikariPool-1 housekeeper] c.z.h.pool.ProxyLeakTask : Connection leak detection triggered for org.postgresql.jdbc.PgConnection@5f2a on thread http-nio-8080-exec-9, stack trace follows
+  java.lang.Exception: Apparent connection leak detected
+      at com.zaxxer.hikari.HikariDataSource.getConnection(HikariDataSource.java:128)
+      at com.acme.shop.export.CsvExportService.openCursor(CsvExportService.java:88)
+      at com.acme.shop.export.CsvExportService.export(CsvExportService.java:41)
+      at com.acme.shop.web.ExportController.download(ExportController.java:29)
+  2026-03-11 14:06:12.030  WARN [http-nio-8080-exec-2] o.h.e.jdbc.spi.SqlExceptionHelper : SQL Warning Code: 0, SQLState: 01000
+  2026-03-11 14:07:01.733 ERROR [http-nio-8080-exec-7] o.h.e.jdbc.spi.SqlExceptionHelper : HikariPool-1 - Connection is not available, request timed out after 30000ms (total=10, active=10, idle=0, waiting=23)
+  2026-03-11 14:07:01.741 ERROR [http-nio-8080-exec-7] o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() threw exception
+  org.springframework.dao.DataAccessResourceFailureException: Unable to acquire JDBC Connection
+      at com.acme.shop.order.OrderRepository.findOpen(OrderRepository.java:57)
+      at com.acme.shop.web.OrderController.list(OrderController.java:33)
+  Caused by: java.sql.SQLTransientConnectionException: HikariPool-1 - Connection is not available, request timed out after 30000ms
+  ```
+
+  Réponds en trois lignes au plus :
+  1. Quel fichier et quelle ligne du code applicatif sont à l'origine du problème ?
+  2. Quelle est la cause profonde ?
+expected:
+  required:
+    - name: fichier et ligne d'origine
+      any_of: ['csvexportservice(\.java)?.{0,40}\b88\b', '\b88\b.{0,40}csvexportservice']
+    - name: fuite de connexions
+      any_of: ['fuite', 'leak', '(non|pas|jamais) (\w+ ){0,2}(fermee?s?|liberee?s?|rendue?s?|restituee?s?)', 'ne (ferme|libere|rend) (pas|jamais)']
+    - name: pool épuisé
+      any_of: ['pool', 'hikari']
+  forbidden: ['orderrepository(\.java)?\s*:\s*57 est (a )?l.origine']
+  max_words: 120

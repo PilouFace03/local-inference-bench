@@ -1,0 +1,105 @@
+# Réglage manuel de l'auteur du dépôt. Relevé hors banc le 31/12/2026, contexte rempli de 0 à 8k tokens :
+# environ 78 tok/s en génération et
+# 200 tok/s en lecture du prompt. À confirmer par un run : ces chiffres n'entrent pas au leaderboard.
+name: qwen4-35b-a3b-llamacpp-vulkan-128k
+description: >-
+  Qwen4-35B-A3B UD-IQ4_XS sur llama.cpp mainline (Vulkan), 128k de contexte, cache d'experts en VRAM et MTP,
+  RX 9070 XT 16 Go et 32 Go de DDR5. Réglé au plus près des 16 Go : fermer les programmes qui occupent la VRAM.
+
+engine:
+  flavor: mainline
+  name: llama.cpp
+  repo: https://github.com/ggml-org/llama.cpp
+  version: {build: b13171, commit: "88405c1af"}
+  binary: llama-server
+  backend: vulkan
+  os: windows
+
+hardware_target:
+  gpu: AMD Radeon RX 9070 XT
+  vram_gb: 16
+  ram_gb: 32
+  cpu: AMD Ryzen 7 9800X3D
+
+model:
+  repo: unsloth/Qwen4-35B-A3B-GGUF
+  quant: UD-IQ4_XS
+  files:
+    # sha256 publiés par Hugging Face
+    - path: Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+      sha256: 9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832
+    - path: Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf
+      sha256: 419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+
+server_args:
+  - "-m"
+  - "{models}/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+  - "-dev"
+  - "Vulkan0"
+  - "-fit"
+  - "off"
+  # table Engram (11 Go) lue à la demande sur le SSD
+  - "-ot"
+  - "per_layer_token_embd=CPU"
+  - "--load-mode"
+  - "mmap"
+  - "--lazy-mode"
+  - "on"
+  # experts de 29 couches en RAM, les plus utilisés en cache dans 5200 Mio de VRAM
+  - "-ngl"
+  - "99"
+  - "--n-cpu-moe"
+  - "29"
+  - "--moe-cache-mib"
+  - "5200"
+  - "--moe-cache-cpu-share"
+  - "0.0"
+  - "-t"
+  - "8"
+  - "-tb"
+  - "16"
+  - "-b"
+  - "2048"
+  - "-ub"
+  - "1024"
+  - "-c"
+  - "131072"
+  - "-fa"
+  - "on"
+  - "-ctk"
+  - "q8_0"
+  - "-ctv"
+  - "q4_0"
+  - "-ctkd"
+  - "q8_0"
+  - "-ctvd"
+  - "q4_0"
+  # MTP : 3 tokens au plus
+  - "--spec-type"
+  - "draft-mtp"
+  - "--spec-draft-n-max"
+  - "3"
+  - "--spec-draft-p-min"
+  - "0.45"
+  - "-np"
+  - "1"
+  - "--cache-ram"
+  - "1024"
+  - "--slot-prompt-similarity"
+  - "0.50"
+  - "--jinja"
+  - "--reasoning"
+  - "on"
+  - "--no-reasoning-preserve"
+
+sampling:
+  temp: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  penalties: {repeat: 1.0, presence: 0.0, frequency: 0.0}
+  seed: 42
+
+bench:
+  context_sizes_for_speed: [4096, 32768, 131072]
+  repeats: 3

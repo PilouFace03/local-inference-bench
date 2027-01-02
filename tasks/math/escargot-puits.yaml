@@ -1,0 +1,7 @@
+points: 1
+grading: number
+prompt: |
+  Un escargot est au fond d'un puits de 12 mètres. Chaque jour il monte de 5 mètres, puis chaque nuit il redescend de 3 mètres. Dès qu'il atteint le bord, il sort et ne redescend plus. Pendant quel jour sort-il du puits (le premier jour porte le numéro 1) ?
+  Termine par une ligne au format exact « Réponse : <nombre> ».
+expected:
+  value: 5

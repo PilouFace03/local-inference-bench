@@ -1,0 +1,7 @@
+points: 1
+grading: number
+prompt: |
+  Un fichier de 48 Go est téléchargé sur une ligne à 100 Mbit/s, dont seulement 80 % sont réellement utilisables. On compte 1 Go = 1000 Mo et 1 octet = 8 bits. Combien de minutes dure le téléchargement ?
+  Termine par une ligne au format exact « Réponse : <nombre> ».
+expected:
+  value: 80

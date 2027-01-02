@@ -1,0 +1,19 @@
+points: 1
+grading: checks
+prompt: |
+  Résume ce compte rendu d'incident en 80 mots maximum, en français. Garde la cause, la durée, l'impact chiffré et la mesure de prévention.
+
+  Mardi 3 février, à 02:00, le certificat TLS du répartiteur de charge interne a expiré. Son renouvellement automatique échouait depuis le 12 janvier, car le jeton d'accès à l'API DNS avait été révoqué lors d'une rotation de secrets ; l'alerte partait vers une boîte aux lettres que plus personne ne lisait depuis la réorganisation de l'équipe. À partir de 02:00, les services internes ont refusé les connexions du répartiteur. Le site public affichait une page de maintenance, si bien que la supervision externe, qui ne vérifie que le code HTTP 200, n'a rien signalé. Le premier appel d'un client est arrivé à 06:10. L'astreinte a d'abord soupçonné un déploiement de la veille et l'a annulé, sans effet. La cause a été trouvée à 07:05 et un certificat temporaire installé à 07:20, ce qui a rétabli le service. Au total, 1 840 commandes n'ont pas pu être passées. Aucune donnée n'a été perdue. L'équipe a décidé de surveiller directement la date d'expiration des certificats, avec une alerte 21 jours avant l'échéance envoyée à l'astreinte.
+expected:
+  max_words: 80
+  required:
+    - name: certificat expiré
+      any_of: ['certificat.{0,80}(expir|echeance|perim)', 'expir.{0,40}certificat']
+    - name: renouvellement en échec (jeton révoqué)
+      any_of: ['jeton', 'token', 'renouvellement']
+    - name: durée ou bornes
+      any_of: ['5 ?h(eures?)?( et)? ?20', '320 ?min', '(0?2) ?[:h] ?(00)?.{0,60}0?7 ?[:h] ?20']
+    - name: 1 840 commandes
+      any_of: ['1[ .]?840']
+    - name: alerte 21 jours avant
+      any_of: ['21 ?j']

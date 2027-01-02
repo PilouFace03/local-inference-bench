@@ -1,0 +1,7 @@
+points: 1
+grading: choice
+prompt: |
+  En quelle année le mur de Berlin est-il tombé ?
+  Termine par une ligne au format exact « Réponse : <année> ».
+expected:
+  accept: ["1989"]

@@ -1,0 +1,7 @@
+points: 1
+grading: number
+prompt: |
+  Un article coûte 250 €. On applique une remise de 20 %, puis une seconde remise de 15 % sur le prix déjà réduit, puis on ajoute 5,50 € de frais de port. Quel est le montant total à payer, en euros ?
+  Termine par une ligne au format exact « Réponse : <nombre> ».
+expected:
+  value: 175.5

@@ -1,0 +1,7 @@
+points: 1
+grading: choice
+prompt: |
+  Quel est le symbole chimique du tungstène ?
+  Termine par une ligne au format exact « Réponse : <symbole> ».
+expected:
+  accept: [W]
